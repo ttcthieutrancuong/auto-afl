@@ -2,13 +2,13 @@
 
 ## Purpose
 
-`auto-afl` is a production-oriented Next.js dashboard foundation. It currently contains no business domain, authentication, database, or external integration.
+`auto-afl` is a production-oriented Dashboard/Admin Dashboard application. Its scope is limited to dashboard shell, dashboard views, dashboard UI states, and dashboard-related infrastructure. It currently contains no authentication, database, or external integration.
 
 ## Architecture
 
 - Use App Router and Server Components by default; keep client boundaries small and intentional.
 - `src/app` owns routing, metadata, layouts, loading and error boundaries.
-- `src/features` owns independent business modules. Cross-feature imports use public APIs only.
+- `src/features` may contain dashboard-specific feature slices only. Do not create unrelated product modules. Cross-feature imports use public APIs only.
 - `src/components`, `src/hooks`, `src/lib`, `src/config`, `src/constants`, `src/types`, and `src/utils` are shared infrastructure and must not depend on features.
 - Dependency direction: app → features → shared infrastructure → utilities/configuration.
 - Do not introduce domain/repository/service layers without a concrete need.
@@ -30,7 +30,7 @@
 
 ## Skills
 
-Use `feature-development` for new modules, `antd-ui-development` for UI, `nextjs-development` for App Router behavior, `api-integration` for HTTP/query work, `state-management` for state ownership, `debugging` for defects, `testing` for tests, `code-review` for review, `architecture-review` for boundaries, `performance-optimization` for measured bottlenecks, and `security-review` for security audits.
+Use `feature-development` for new dashboard slices, `antd-ui-development` for UI, `nextjs-development` for App Router behavior, `api-integration` for dashboard data, `state-management` for state ownership, `debugging` for defects, `testing` for tests, `code-review` for review, `architecture-review` for boundaries, `performance-optimization` for measured bottlenecks, and `security-review` for security audits.
 
 Read architecture and workflow details in `docs/architecture.md`, `docs/coding-standards.md`, and `docs/development-workflow.md` only as relevant.
 

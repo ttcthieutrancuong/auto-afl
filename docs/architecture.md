@@ -2,11 +2,11 @@
 
 ## Principles
 
-Server-first, feature-based, explicit boundaries, minimal abstractions, and a single source of truth. The base project deliberately has no business domain.
+Server-first, feature-based, explicit boundaries, minimal abstractions, and a single source of truth. The project is intentionally limited to Dashboard/Admin Dashboard responsibilities; it has no unrelated product domains.
 
 ## Responsibilities
 
-`src/app` composes routes and boundaries. `src/features` owns domain modules. `src/components` contains reusable presentation. `src/lib` contains technical infrastructure. `src/config` contains safe application configuration. `src/providers` contains client infrastructure providers.
+`src/app` composes dashboard routes and boundaries. `src/features` owns dashboard-specific slices. `src/components` contains reusable presentation. `src/lib` contains technical infrastructure. `src/config` contains safe application configuration. `src/providers` contains client infrastructure providers.
 
 ## Data Flow
 

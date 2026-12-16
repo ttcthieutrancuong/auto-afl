@@ -1,6 +1,6 @@
 # auto-afl
 
-`auto-afl` is a production-oriented dashboard/admin foundation built with Next.js App Router, React, TypeScript, Ant Design, Tailwind CSS, TanStack Query, nuqs, native Fetch, and Zod. It intentionally contains no business module, authentication, database, or fake business data.
+`auto-afl` is a production-oriented Dashboard/Admin Dashboard application built with Next.js App Router, React, TypeScript, Ant Design, Tailwind CSS, TanStack Query, nuqs, native Fetch, and Zod. Its scope is limited to dashboard shell, dashboard views, dashboard interactions, and dashboard-related data infrastructure. It intentionally contains no authentication, database, unrelated product modules, or fake business data.
 
 ## Prerequisites
 
@@ -39,4 +39,4 @@ Run `pnpm check` and `pnpm build` for foundation or infrastructure changes. Do n
 
 ## Future Features
 
-For each real feature, define scope, acceptance criteria, state ownership, validation, relevant edge/error cases, and a public feature API before implementation. Keep business rules out of the dashboard shell and shared layer.
+For each dashboard view or dashboard capability, define scope, acceptance criteria, state ownership, validation, relevant edge/error cases, and a public feature API before implementation. Keep view-specific rules out of the dashboard shell and shared layer. Do not expand the project beyond dashboard responsibilities.

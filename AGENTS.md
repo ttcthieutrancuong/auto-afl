@@ -1,0 +1,47 @@
+# auto-afl Agent Instructions
+
+## Purpose
+
+`auto-afl` is a production-oriented Next.js dashboard foundation. It currently contains no business domain, authentication, database, or external integration.
+
+## Architecture
+
+- Use App Router and Server Components by default; keep client boundaries small and intentional.
+- `src/app` owns routing, metadata, layouts, loading and error boundaries.
+- `src/features` owns independent business modules. Cross-feature imports use public APIs only.
+- `src/components`, `src/hooks`, `src/lib`, `src/config`, `src/constants`, `src/types`, and `src/utils` are shared infrastructure and must not depend on features.
+- Dependency direction: app → features → shared infrastructure → utilities/configuration.
+- Do not introduce domain/repository/service layers without a concrete need.
+
+## Technical Rules
+
+- Ant Design is the only UI component system; Tailwind is utility layout support.
+- Use TanStack Query for client server state, nuqs for shareable URL state, Ant Design Form for forms, and local state for local UI. Do not duplicate state or put API data in a global store.
+- Use native Fetch through `src/lib/http`; validate external payloads with Zod at boundaries.
+- Never expose server-only environment variables, hardcode secrets, use unsafe casts, or suppress TypeScript/lint errors.
+- Preserve accessibility, loading/empty/error states, responsive behavior, theme compatibility, and keyboard focus.
+
+## Workflow
+
+1. Read this file and inspect existing code before editing.
+2. Select only the relevant skill from `.agents/skills/`.
+3. Make the smallest correct change within scope; reuse existing solutions.
+4. Verify relevant checks, review the diff, and report assumptions and limitations honestly.
+
+## Skills
+
+Use `feature-development` for new modules, `antd-ui-development` for UI, `nextjs-development` for App Router behavior, `api-integration` for HTTP/query work, `state-management` for state ownership, `debugging` for defects, `testing` for tests, `code-review` for review, `architecture-review` for boundaries, `performance-optimization` for measured bottlenecks, and `security-review` for security audits.
+
+Read architecture and workflow details in `docs/architecture.md`, `docs/coding-standards.md`, and `docs/development-workflow.md` only as relevant.
+
+## Required Verification
+
+Run `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm check`, and `pnpm build` for foundation or infrastructure changes. Do not claim PASS when a dependency install or runtime check was not actually completed.
+
+## Definition of Done
+
+Requirements and acceptance criteria are verified, boundaries remain valid, code is type-safe and formatted, relevant quality gates pass, the diff is reviewed, documentation is updated when needed, and known limitations are reported. See `docs/definition-of-done.md`.
+
+## Prohibited Patterns
+
+No fake business data, fake tests, secrets, circular dependencies, unrelated refactors, premature abstractions/optimization, duplicated server state, silent error handling, unstable keys, or automatic commits/pushes.

@@ -1,0 +1,9 @@
+# Coding Standards
+
+Use English in source and technical documentation. Use kebab-case files, PascalCase components/types, camelCase functions/variables, `useX` hooks, and `handleX` event handlers. Prefer inferred types with explicit public boundaries and `unknown` for untrusted values.
+
+Prefer composition, early returns, pure functions, and readable data flow. Avoid unsafe casts, non-null assertions without proof, `any`, unnecessary effects/memoization, unstable keys, magic business values, and commented-out code.
+
+Ant Design owns component visuals and tokens; Tailwind supplies layout utilities. Every interactive screen should consider loading, empty, error, disabled, responsive, keyboard and theme states. Do not use color alone for important status.
+
+Use native Fetch via `src/lib/http`, controlled retries, cancellation, and runtime validation at boundaries. Do not retry non-idempotent mutations by default. Do not log secrets or expose technical errors to users.

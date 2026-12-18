@@ -31,7 +31,7 @@ Ant Design is configured through `AntdRegistry`, `ConfigProvider`, and `App`. Th
 
 ## PostgreSQL and Prisma
 
-Copy `.env.example` to `.env.local` or `.env`, set `DATABASE_URL`, then run `pnpm db:generate` and `pnpm db:validate`. Use `pnpm db:migrate:dev --name initial` only after adding an intentional dashboard data model to `prisma/schema.prisma`. Never commit database credentials or generated client output.
+Copy `.env.example` to `.env`, set `DATABASE_URL` to the local `auto-afl-db` connection, then run `pnpm db:generate` and `pnpm db:validate`. Prisma generation is intentionally explicit rather than part of `postinstall`. Use `pnpm db:migrate:dev --name initial` only after adding an intentional dashboard data model to `prisma/schema.prisma`. Never commit database credentials or generated client output.
 
 ## AI Engineering
 

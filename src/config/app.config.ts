@@ -1,4 +1,4 @@
 export const appConfig = {
-  name: 'auto-afl',
-  description: 'Production-ready dashboard foundation',
+  name: 'AFF',
+  description: 'Nền tảng quản trị AFF',
 } as const;

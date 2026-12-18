@@ -2,12 +2,12 @@
 import { Result } from 'antd';
 export default function GlobalError() {
   return (
-    <html lang="en">
+    <html lang="vi">
       <body>
         <Result
           status="error"
-          title="Unexpected application error"
-          subTitle="Please reload the page."
+          title="Đã xảy ra lỗi hệ thống"
+          subTitle="Vui lòng tải lại trang và thử lại."
         />
       </body>
     </html>

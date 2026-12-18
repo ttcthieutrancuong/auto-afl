@@ -4,12 +4,12 @@ import type { ReactNode } from 'react';
 import { AppProvider } from '@/providers/app-provider';
 import './globals.css';
 export const metadata: Metadata = {
-  title: 'auto-afl',
-  description: 'Dashboard foundation',
+  title: 'AFF | Tổng quan',
+  description: 'Nền tảng quản trị AFF',
 };
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="vi">
       <body>
         <AntdRegistry>
           <AppProvider>{children}</AppProvider>

@@ -9,10 +9,11 @@ export default function ErrorBoundary({
   return (
     <Result
       status="error"
-      title="Something went wrong"
+      title="Đã xảy ra lỗi"
+      subTitle="Không thể tải nội dung trang. Vui lòng thử lại."
       extra={
         <Button type="primary" onClick={reset}>
-          Try again
+          Thử lại
         </Button>
       }
     />

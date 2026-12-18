@@ -10,7 +10,7 @@ export type NavigationItem = {
 export const navigationItems: NavigationItem[] = [
   {
     key: '/dashboard',
-    label: 'Dashboard',
+    label: 'Tổng quan',
     href: '/dashboard',
     icon: <AppstoreOutlined />,
   },

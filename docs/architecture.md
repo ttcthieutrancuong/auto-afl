@@ -8,9 +8,11 @@ Server-first, feature-based, explicit boundaries, minimal abstractions, and a si
 
 `src/app` composes dashboard routes and boundaries. `src/features` owns dashboard-specific slices. `src/components` contains reusable presentation. `src/lib` contains technical infrastructure. `src/config` contains safe application configuration. `src/providers` contains client infrastructure providers.
 
-## Database Foundation
+## Authentication and Database Foundation
 
-PostgreSQL is configured through Prisma ORM 7. The connection URL belongs in `DATABASE_URL` and is read by `prisma.config.ts`; schema and migrations belong in `prisma/`. The generated client is written to `src/generated/prisma` and accessed through the development-safe singleton at `src/lib/db/prisma.ts`. No business models are included until dashboard data requirements are defined.
+PostgreSQL is configured through Prisma ORM 7. The connection URL belongs in `DATABASE_URL` and is read by `prisma.config.ts`; schema and migrations belong in `prisma/`. The generated client is written to `src/generated/prisma` and accessed through the development-safe singleton at `src/lib/db/prisma.ts`. Better Auth uses the Prisma adapter, database-backed sessions, and its four core tables: `User`, `Session`, `Account`, and `Verification`. `src/lib/auth.ts` is server-only; `src/lib/auth-client.ts` is client-only. The dashboard layout calls `requireSession()` so protection is enforced at the server boundary rather than by hiding UI.
+
+Email verification and password reset callbacks use native `fetch` to call Resend when configured. Local development can omit Resend and receives links in the server log; production fails safely when email delivery is not configured. OAuth and RBAC are deliberately not enabled yet.
 
 ## Data Flow
 

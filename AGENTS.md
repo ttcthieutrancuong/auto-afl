@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`auto-afl` is a production-oriented Dashboard/Admin Dashboard application. Its scope is limited to dashboard shell, dashboard views, dashboard UI states, and dashboard-related infrastructure. It currently contains no authentication or external integration; PostgreSQL/Prisma is configured as data infrastructure only, without business models.
+`auto-afl` is a production-oriented Dashboard/Admin Dashboard application. Its scope is limited to the dashboard and the authentication foundation required to protect it. PostgreSQL/Prisma is configured for Better Auth and future dashboard data; no business models exist yet.
 
 ## Architecture
 
@@ -19,6 +19,10 @@
 - Use TanStack Query for client server state, nuqs for shareable URL state, Ant Design Form for forms, and local state for local UI. Do not duplicate state or put API data in a global store.
 - Use native Fetch through `src/lib/http`; validate external payloads with Zod at boundaries.
 - PostgreSQL access uses Prisma ORM through `src/lib/db/prisma.ts`. Keep schema and migrations under `prisma/`; do not add business models until requirements exist.
+- Better Auth server configuration lives in `src/lib/auth.ts`; browser calls use `src/lib/auth-client.ts`; the route handler is `src/app/api/auth/[...all]/route.ts`.
+- Authentication uses email/password, database sessions, required email verification, password reset, current/all-session logout, and no OAuth/RBAC until explicitly requested.
+- Protect server routes with `requireSession()`; never rely on hiding navigation items as authorization.
+- Email links use Resend in production. Local development may log links only when Resend is absent; never log secrets or tokens in production.
 - Never expose server-only environment variables, hardcode secrets, use unsafe casts, or suppress TypeScript/lint errors.
 - Preserve accessibility, loading/empty/error states, responsive behavior, theme compatibility, and keyboard focus.
 
@@ -31,7 +35,7 @@
 
 ## Skills
 
-Use `feature-development` for new dashboard slices, `antd-ui-development` for UI, `nextjs-development` for App Router behavior, `api-integration` for dashboard data, `state-management` for state ownership, `debugging` for defects, `testing` for tests, `code-review` for review, `architecture-review` for boundaries, `performance-optimization` for measured bottlenecks, and `security-review` for security audits.
+Use `feature-development` for new dashboard slices, `antd-ui-development` for UI, `nextjs-development` for App Router behavior, `api-integration` for dashboard data, `state-management` for state ownership, `debugging` for defects, `testing` for tests, `code-review` for review, `architecture-review` for boundaries, `performance-optimization` for measured bottlenecks, and `security-review` for security audits. For auth changes, combine `nextjs-development`, `security-review`, and `testing` as relevant.
 
 Read architecture and workflow details in `docs/architecture.md`, `docs/coding-standards.md`, and `docs/development-workflow.md` only as relevant.
 

@@ -26,9 +26,10 @@ import {
   theme,
 } from 'antd';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { navigationItems } from '@/config/navigation.config';
+import { authClient } from '@/lib/auth-client';
 import { useTheme } from '@/providers/theme-provider';
 
 const { Header, Sider, Content } = Layout;
@@ -37,10 +38,26 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
   const { mode, toggle } = useTheme();
+  const { data: session } = authClient.useSession();
   const { token } = theme.useToken();
   const screens = Grid.useBreakpoint();
   const isMobile = !screens.lg;
+  const userName = session?.user.name || 'Workspace user';
+  const userEmail = session?.user.email || '';
+
+  async function handleSignOut() {
+    await authClient.signOut();
+    router.replace('/login');
+    router.refresh();
+  }
+
+  async function handleSignOutAll() {
+    await authClient.revokeSessions();
+    router.replace('/login');
+    router.refresh();
+  }
   const menu = (
     <Menu
       mode="inline"
@@ -59,7 +76,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <Layout>
+    <Layout style={{ minHeight: '100vh' }}>
       <Sider
         breakpoint="lg"
         collapsedWidth={0}
@@ -81,7 +98,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               strong
               style={{ color: token.colorWhite, fontSize: 17 }}
             >
-              auto-afl
+              AFF
             </Typography.Text>
           )}
         </Flex>
@@ -124,12 +141,12 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                     : setCollapsed((value) => !value)
                 }
               />
-              <Typography.Text strong>Dashboard</Typography.Text>
+              <Typography.Text strong>Tổng quan</Typography.Text>
             </Space>
             <Space size="small">
               <Button
                 type="text"
-                aria-label="Notifications"
+                aria-label="Thông báo"
                 icon={
                   <Badge dot>
                     <BellOutlined />
@@ -138,7 +155,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               />
               <Button
                 type="text"
-                aria-label="Toggle theme"
+                aria-label="Đổi giao diện sáng tối"
                 icon={mode === 'dark' ? <SunOutlined /> : <MoonOutlined />}
                 onClick={toggle}
               />
@@ -148,16 +165,39 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                     {
                       key: 'profile',
                       icon: <UserOutlined />,
-                      label: 'Profile',
+                      label: (
+                        <Space orientation="vertical" size={0}>
+                          <Typography.Text strong>{userName}</Typography.Text>
+                          <Typography.Text
+                            type="secondary"
+                            style={{ fontSize: 12 }}
+                          >
+                            {userEmail}
+                          </Typography.Text>
+                        </Space>
+                      ),
+                    },
+                    {
+                      type: 'divider',
+                    },
+                    {
+                      key: 'sign-out',
+                      label: 'Đăng xuất thiết bị này',
+                      onClick: handleSignOut,
+                    },
+                    {
+                      key: 'sign-out-all',
+                      label: 'Đăng xuất tất cả thiết bị',
+                      onClick: handleSignOutAll,
                     },
                   ],
                 }}
                 trigger={['click']}
               >
-                <Button type="text" aria-label="Open user menu">
+                <Button type="text" aria-label="Mở menu tài khoản">
                   <Space>
                     <Avatar size="small" icon={<UserOutlined />} />
-                    {!isMobile && <Typography.Text>Admin</Typography.Text>}
+                    {!isMobile && <Typography.Text>{userName}</Typography.Text>}
                   </Space>
                 </Button>
               </Dropdown>
@@ -171,13 +211,19 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           }}
         >
           <Flex vertical gap="large">
-            <Breadcrumb items={[{ title: 'Dashboard' }]} />
-            {children}
+            <Flex
+              vertical
+              gap="large"
+              style={{ width: '100%', maxWidth: 1280, marginInline: 'auto' }}
+            >
+              <Breadcrumb items={[{ title: 'Tổng quan' }]} />
+              {children}
+            </Flex>
           </Flex>
         </Content>
       </Layout>
       <Drawer
-        title="Navigation"
+        title="Điều hướng"
         placement="left"
         open={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}

@@ -7,3 +7,15 @@ Skill routing: new dashboard slice → `feature-development`; dashboard UI → `
 Conventional Commits are validated by commitlint. Husky runs lint-staged on staged files. Do not commit or push automatically.
 
 Examples: `$feature-development Implement a new dashboard feature.` `$code-review Review the current changes.` `$debugging Investigate the root cause of this issue.`
+
+## Authentication Setup
+
+Before running the application locally:
+
+1. Copy `.env.example` to `.env.local`.
+2. Set `DATABASE_URL` to the local PostgreSQL database `auto-afl-db`.
+3. Generate and set a secret with `pnpm dlx auth@latest secret`.
+4. Run `pnpm db:generate` and `pnpm db:migrate:dev --name add-auth`.
+5. Start the app with `pnpm dev` and register at `/register`.
+
+For local development without an email provider, inspect the server log for verification and reset links. Configure Resend before deploying to production.

@@ -1,5 +1,6 @@
 'use client';
 import { App, ConfigProvider, theme as antdTheme } from 'antd';
+import viVN from 'antd/locale/vi_VN';
 import {
   createContext,
   useContext,
@@ -60,7 +61,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         },
       }}
     >
-      <ConfigProvider theme={config}>
+      <ConfigProvider locale={viVN} theme={config}>
         <App>{children}</App>
       </ConfigProvider>
     </ThemeContext.Provider>

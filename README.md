@@ -1,6 +1,6 @@
 # auto-afl
 
-`auto-afl` is a production-oriented Dashboard/Admin Dashboard application built with Next.js App Router, React, TypeScript, Ant Design, Prisma ORM with PostgreSQL, TanStack Query, nuqs, native Fetch, and Zod. The UI is implemented with Ant Design components and tokens only. Its scope is limited to dashboard shell, dashboard views, dashboard interactions, and dashboard-related data infrastructure. It intentionally contains no authentication, unrelated product modules, or fake business data.
+`auto-afl` is a production-oriented Dashboard/Admin Dashboard application built with Next.js App Router, React, TypeScript, Ant Design, Better Auth, Prisma ORM with PostgreSQL, TanStack Query, nuqs, native Fetch, and Zod. The UI is implemented with Ant Design components and tokens only. Its scope is limited to the dashboard and the authentication foundation required to protect it; it contains no business modules or fake business data.
 
 ## Prerequisites
 
@@ -15,7 +15,7 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Open `http://localhost:3000`; the root route redirects to `/dashboard`.
+Open `http://localhost:3000`; unauthenticated users are redirected to `/login`, while authenticated users can access `/dashboard`.
 
 ## Commands
 
@@ -27,11 +27,24 @@ Routes and boundaries live in `src/app`. Independent modules belong in `src/feat
 
 ## Foundation
 
-Ant Design is configured through `AntdRegistry`, `ConfigProvider`, and `App`. The dashboard shell provides responsive navigation and persisted light/dark theme switching. TanStack Query, nuqs, a typed native Fetch client, Zod environment validation, and Prisma PostgreSQL foundation are ready for real requirements.
+Ant Design is configured through `AntdRegistry`, `ConfigProvider`, and `App`. The dashboard shell provides responsive navigation and persisted light/dark theme switching. TanStack Query, nuqs, a typed native Fetch client, Zod environment validation, Better Auth, and Prisma PostgreSQL foundation are ready for real requirements.
 
 ## PostgreSQL and Prisma
 
-Copy `.env.example` to `.env`, set `DATABASE_URL` to the local `auto-afl-db` connection, then run `pnpm db:generate` and `pnpm db:validate`. Prisma generation is intentionally explicit rather than part of `postinstall`. Use `pnpm db:migrate:dev --name initial` only after adding an intentional dashboard data model to `prisma/schema.prisma`. Never commit database credentials or generated client output.
+Copy `.env.example` to `.env.local`, set `DATABASE_URL` to the local `auto-afl-db` connection, generate a unique `BETTER_AUTH_SECRET`, then run `pnpm db:generate`, `pnpm db:validate`, and `pnpm db:migrate:dev --name add-auth`. Prisma generation is intentionally explicit rather than part of `postinstall`. Better Auth uses database sessions and the standard `user`, `session`, `account`, and `verification` tables. Local development logs verification/reset links when Resend is not configured; production must configure `RESEND_API_KEY` and `AUTH_EMAIL_FROM`. Never commit database credentials, auth secrets, or generated client output.
+
+## Authentication
+
+The implemented flow uses Better Auth with PostgreSQL and Prisma:
+
+- Email/password registration and login
+- Required email verification
+- Forgot/reset password with session revocation
+- Current-session logout and all-session logout
+- Server-side protection for the dashboard layout
+- No OAuth or RBAC until explicitly required
+
+Routes are `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, and protected `/dashboard`. The Better Auth handler is mounted at `/api/auth/*`.
 
 ## AI Engineering
 

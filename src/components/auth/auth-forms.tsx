@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AuthFooter } from '@/components/auth/auth-shell';
 import { authClient } from '@/lib/auth-client';
+import { getSafeCallbackUrl } from '@/lib/auth-redirect';
 
 type AuthFormValues = {
   name?: string;
@@ -66,7 +67,13 @@ function FormError({ message }: { message: string | null }) {
   return message ? <Alert showIcon type="error" message={message} /> : null;
 }
 
-export function LoginForm() {
+export function LoginForm({
+  callbackUrl = '/dashboard',
+  showPasswordResetSuccess = false,
+}: {
+  callbackUrl?: string;
+  showPasswordResetSuccess?: boolean;
+}) {
   const router = useRouter();
   const [form] = Form.useForm<AuthFormValues>();
   const [error, setError] = useState<string | null>(null);
@@ -79,6 +86,7 @@ export function LoginForm() {
       email: values.email,
       password: values.password ?? '',
       rememberMe: true,
+      callbackURL: getSafeCallbackUrl(callbackUrl),
     });
     setLoading(false);
 
@@ -87,7 +95,7 @@ export function LoginForm() {
       return;
     }
 
-    router.replace('/dashboard');
+    router.replace(getSafeCallbackUrl(callbackUrl));
     router.refresh();
   }
 
@@ -97,6 +105,14 @@ export function LoginForm() {
         title="Chào mừng bạn trở lại"
         description="Đăng nhập để tiếp tục sử dụng hệ thống."
       />
+      {showPasswordResetSuccess && (
+        <Alert
+          showIcon
+          type="success"
+          message="Mật khẩu đã được cập nhật. Vui lòng đăng nhập lại."
+          style={{ marginBottom: 16 }}
+        />
+      )}
       <Form
         form={form}
         layout="vertical"
@@ -145,14 +161,23 @@ export function LoginForm() {
       <AuthFooter>
         <Link href="/forgot-password">Quên mật khẩu?</Link>
         <Typography.Text type="secondary">
-          Chưa có tài khoản? <Link href="/register">Đăng ký ngay</Link>
+          Chưa có tài khoản?{' '}
+          <Link
+            href={`/register?callbackUrl=${encodeURIComponent(getSafeCallbackUrl(callbackUrl))}`}
+          >
+            Đăng ký ngay
+          </Link>
         </Typography.Text>
       </AuthFooter>
     </>
   );
 }
 
-export function RegisterForm() {
+export function RegisterForm({
+  callbackUrl = '/dashboard',
+}: {
+  callbackUrl?: string;
+}) {
   const router = useRouter();
   const [form] = Form.useForm<AuthFormValues>();
   const [error, setError] = useState<string | null>(null);
@@ -165,7 +190,7 @@ export function RegisterForm() {
       name: values.name ?? '',
       email: values.email,
       password: values.password ?? '',
-      callbackURL: `/verify-email?email=${encodeURIComponent(values.email)}`,
+      callbackURL: `/verify-email?email=${encodeURIComponent(values.email)}&callbackUrl=${encodeURIComponent(getSafeCallbackUrl(callbackUrl))}`,
     });
     setLoading(false);
 
@@ -174,7 +199,9 @@ export function RegisterForm() {
       return;
     }
 
-    router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
+    router.push(
+      `/verify-email?email=${encodeURIComponent(values.email)}&callbackUrl=${encodeURIComponent(getSafeCallbackUrl(callbackUrl))}`,
+    );
   }
 
   return (
@@ -454,9 +481,11 @@ export function ResetPasswordForm({ token }: { token?: string }) {
 export function VerifyEmailForm({
   email,
   token,
+  callbackUrl = '/dashboard',
 }: {
   email?: string;
   token?: string;
+  callbackUrl?: string;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -471,13 +500,13 @@ export function VerifyEmailForm({
       if (cancelled) return;
       setLoading(false);
       if (result.error) setError(getErrorMessage(result.error));
-      else router.replace('/dashboard');
+      else router.replace(getSafeCallbackUrl(callbackUrl));
     });
 
     return () => {
       cancelled = true;
     };
-  }, [router, token]);
+  }, [callbackUrl, router, token]);
 
   async function resend() {
     if (!email) return;
@@ -485,7 +514,7 @@ export function VerifyEmailForm({
     setLoading(true);
     const result = await authClient.sendVerificationEmail({
       email,
-      callbackURL: '/dashboard',
+      callbackURL: getSafeCallbackUrl(callbackUrl),
     });
     setLoading(false);
     if (result.error) setError(getErrorMessage(result.error));

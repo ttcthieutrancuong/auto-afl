@@ -18,6 +18,12 @@ Email verification and password reset callbacks use native `fetch` to call Resen
 
 Server Components fetch server-owned data directly when possible. Interactive client data uses TanStack Query and the Fetch foundation. URL filters use nuqs; forms use Ant Design Form. Validate untrusted data at external boundaries with Zod.
 
+## Metadata and Navigation Flow
+
+Metadata is defined only in Server Components. `src/config/metadata.config.ts` is the single source for the AFF brand, Vietnamese locale, canonical URL, robots policy, Open Graph, Twitter card, and light/dark viewport colors. The root layout owns global metadata and child route segments provide page-specific titles and descriptions. Admin and authentication routes are marked `noindex` because they are private application surfaces.
+
+Authentication pages preserve a safe internal `callbackUrl`. `src/lib/auth-redirect.ts` rejects absolute URLs and protocol-relative URLs to prevent open redirects; successful login and email verification return the user to the validated route or `/dashboard`.
+
 ## Boundaries
 
 Keep `use client` at the lowest useful leaf. Server-only environment values and modules must never enter client bundles. Shared code cannot import app or feature code.

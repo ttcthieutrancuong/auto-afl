@@ -16,6 +16,6 @@ Before running the application locally:
 2. Set `DATABASE_URL` to the local PostgreSQL database `auto-afl-db`.
 3. Generate and set a secret with `pnpm dlx auth@latest secret`.
 4. Run `pnpm db:generate` and `pnpm db:migrate:dev --name add-auth`.
-5. Start the app with `pnpm dev` and register at `/register`.
+5. Run `pnpm db:seed` for the local development account, then start the app with `pnpm dev`.
 
 For local development without an email provider, inspect the server log for verification and reset links. Configure Resend before deploying to production.

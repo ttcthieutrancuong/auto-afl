@@ -29,9 +29,13 @@ Routes and boundaries live in `src/app`. Independent modules belong in `src/feat
 
 Ant Design is configured through `AntdRegistry`, `ConfigProvider`, and `App`. The dashboard shell provides responsive navigation and persisted light/dark theme switching. TanStack Query, nuqs, a typed native Fetch client, Zod environment validation, Better Auth, and Prisma PostgreSQL foundation are ready for real requirements.
 
+## Metadata and Auth Navigation
+
+Global metadata is centralized in `src/config/metadata.config.ts`. It defines AFF branding, Vietnamese locale, canonical URLs, private-route robots policy, Open Graph/Twitter metadata, and theme-aware viewport colors. Each auth/dashboard route adds its own Vietnamese page title and description. Login and email verification preserve only safe internal callback URLs, falling back to `/dashboard` for invalid values.
+
 ## PostgreSQL and Prisma
 
-Copy `.env.example` to `.env.local`, set `DATABASE_URL` to the local `auto-afl-db` connection, generate a unique `BETTER_AUTH_SECRET`, then run `pnpm db:generate`, `pnpm db:validate`, and `pnpm db:migrate:dev --name add-auth`. Prisma generation is intentionally explicit rather than part of `postinstall`. Better Auth uses database sessions and the standard `user`, `session`, `account`, and `verification` tables. Local development logs verification/reset links when Resend is not configured; production must configure `RESEND_API_KEY` and `AUTH_EMAIL_FROM`. Never commit database credentials, auth secrets, or generated client output.
+Copy `.env.example` to `.env.local`, set `DATABASE_URL` to the local `auto-afl-db` connection, generate a unique `BETTER_AUTH_SECRET`, then run `pnpm db:generate`, `pnpm db:validate`, and `pnpm db:migrate:dev --name add-auth`. For local development, `pnpm db:seed` creates the development account `admin@aff.com` with password `123456`; this command is blocked when `NODE_ENV=production` and must never be used for production credentials. Prisma generation is intentionally explicit rather than part of `postinstall`. Better Auth uses database sessions and the standard `user`, `session`, `account`, and `verification` tables. Local development logs verification/reset links when Resend is not configured; production must configure `RESEND_API_KEY` and `AUTH_EMAIL_FROM`. Never commit database credentials, auth secrets, or generated client output.
 
 ## Authentication
 

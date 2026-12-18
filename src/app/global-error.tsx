@@ -1,12 +1,14 @@
 'use client';
+import { Result } from 'antd';
 export default function GlobalError() {
   return (
     <html lang="en">
       <body>
-        <main className="p-8">
-          <h1>Unexpected application error</h1>
-          <p>Please reload the page.</p>
-        </main>
+        <Result
+          status="error"
+          title="Unexpected application error"
+          subTitle="Please reload the page."
+        />
       </body>
     </html>
   );

@@ -1,6 +1,6 @@
 # auto-afl
 
-`auto-afl` is a production-oriented Dashboard/Admin Dashboard application built with Next.js App Router, React, TypeScript, Ant Design, Tailwind CSS, TanStack Query, nuqs, native Fetch, and Zod. Its scope is limited to dashboard shell, dashboard views, dashboard interactions, and dashboard-related data infrastructure. It intentionally contains no authentication, database, unrelated product modules, or fake business data.
+`auto-afl` is a production-oriented Dashboard/Admin Dashboard application built with Next.js App Router, React, TypeScript, Ant Design, TanStack Query, nuqs, native Fetch, and Zod. The UI is implemented with Ant Design components and tokens only. Its scope is limited to dashboard shell, dashboard views, dashboard interactions, and dashboard-related data infrastructure. It intentionally contains no authentication, database, unrelated product modules, or fake business data.
 
 ## Prerequisites
 

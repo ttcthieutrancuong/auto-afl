@@ -15,7 +15,7 @@
 
 ## Technical Rules
 
-- Ant Design is the only UI component system; Tailwind is utility layout support.
+- Ant Design is the only UI component system. Do not use Tailwind, custom CSS, CSS modules, or ad hoc style systems for dashboard UI.
 - Use TanStack Query for client server state, nuqs for shareable URL state, Ant Design Form for forms, and local state for local UI. Do not duplicate state or put API data in a global store.
 - Use native Fetch through `src/lib/http`; validate external payloads with Zod at boundaries.
 - Never expose server-only environment variables, hardcode secrets, use unsafe casts, or suppress TypeScript/lint errors.
@@ -45,3 +45,21 @@ Requirements and acceptance criteria are verified, boundaries remain valid, code
 ## Prohibited Patterns
 
 No fake business data, fake tests, secrets, circular dependencies, unrelated refactors, premature abstractions/optimization, duplicated server state, silent error handling, unstable keys, or automatic commits/pushes.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

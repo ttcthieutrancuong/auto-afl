@@ -10,11 +10,20 @@ export function AuthShell({ children }: { children: ReactNode }) {
   const { token } = theme.useToken();
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <Content style={{ padding: 24 }}>
-        <Flex align="center" justify="center" style={{ minHeight: '100%' }}>
-          <Flex vertical gap="large" style={{ width: '100%', maxWidth: 440 }}>
-            <Flex align="center" justify="center" gap="small">
+    <Layout style={{ minHeight: '100vh', width: '100vw', overflowX: 'hidden' }}>
+      <Content style={{ width: '100%', padding: 32 }}>
+        <Flex
+          align="center"
+          justify="center"
+          style={{ width: '100%', minHeight: 'calc(100vh - 64px)' }}
+        >
+          <Flex
+            align="center"
+            vertical
+            gap={28}
+            style={{ width: '100%', maxWidth: 440 }}
+          >
+            <Flex align="center" justify="center" gap={10}>
               <DashboardOutlined
                 style={{ color: token.colorPrimary, fontSize: 28 }}
               />
@@ -22,7 +31,9 @@ export function AuthShell({ children }: { children: ReactNode }) {
                 AFF
               </Typography.Title>
             </Flex>
-            <Card styles={{ body: { padding: 32 } }}>{children}</Card>
+            <Card style={{ width: '100%' }} styles={{ body: { padding: 32 } }}>
+              {children}
+            </Card>
             <Typography.Text type="secondary" style={{ textAlign: 'center' }}>
               Khu vực truy cập an toàn
             </Typography.Text>

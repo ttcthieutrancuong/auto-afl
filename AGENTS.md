@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`auto-afl` is a production-oriented Dashboard/Admin Dashboard application. Its scope is limited to dashboard shell, dashboard views, dashboard UI states, and dashboard-related infrastructure. It currently contains no authentication, database, or external integration.
+`auto-afl` is a production-oriented Dashboard/Admin Dashboard application. Its scope is limited to dashboard shell, dashboard views, dashboard UI states, and dashboard-related infrastructure. It currently contains no authentication or external integration; PostgreSQL/Prisma is configured as data infrastructure only, without business models.
 
 ## Architecture
 
@@ -18,6 +18,7 @@
 - Ant Design is the only UI component system. Do not use Tailwind, custom CSS, CSS modules, or ad hoc style systems for dashboard UI.
 - Use TanStack Query for client server state, nuqs for shareable URL state, Ant Design Form for forms, and local state for local UI. Do not duplicate state or put API data in a global store.
 - Use native Fetch through `src/lib/http`; validate external payloads with Zod at boundaries.
+- PostgreSQL access uses Prisma ORM through `src/lib/db/prisma.ts`. Keep schema and migrations under `prisma/`; do not add business models until requirements exist.
 - Never expose server-only environment variables, hardcode secrets, use unsafe casts, or suppress TypeScript/lint errors.
 - Preserve accessibility, loading/empty/error states, responsive behavior, theme compatibility, and keyboard focus.
 

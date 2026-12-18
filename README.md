@@ -1,6 +1,6 @@
 # auto-afl
 
-`auto-afl` is a production-oriented Dashboard/Admin Dashboard application built with Next.js App Router, React, TypeScript, Ant Design, TanStack Query, nuqs, native Fetch, and Zod. The UI is implemented with Ant Design components and tokens only. Its scope is limited to dashboard shell, dashboard views, dashboard interactions, and dashboard-related data infrastructure. It intentionally contains no authentication, database, unrelated product modules, or fake business data.
+`auto-afl` is a production-oriented Dashboard/Admin Dashboard application built with Next.js App Router, React, TypeScript, Ant Design, Prisma ORM with PostgreSQL, TanStack Query, nuqs, native Fetch, and Zod. The UI is implemented with Ant Design components and tokens only. Its scope is limited to dashboard shell, dashboard views, dashboard interactions, and dashboard-related data infrastructure. It intentionally contains no authentication, unrelated product modules, or fake business data.
 
 ## Prerequisites
 
@@ -19,7 +19,7 @@ Open `http://localhost:3000`; the root route redirects to `/dashboard`.
 
 ## Commands
 
-`pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm lint:fix`, `pnpm typecheck`, `pnpm format`, `pnpm format:check`, and `pnpm check`.
+`pnpm dev`, `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm lint:fix`, `pnpm typecheck`, `pnpm format`, `pnpm format:check`, `pnpm check`, `pnpm db:generate`, `pnpm db:validate`, `pnpm db:format`, `pnpm db:migrate:dev`, `pnpm db:migrate:deploy`, and `pnpm db:studio`.
 
 ## Architecture
 
@@ -27,7 +27,11 @@ Routes and boundaries live in `src/app`. Independent modules belong in `src/feat
 
 ## Foundation
 
-Ant Design is configured through `AntdRegistry`, `ConfigProvider`, and `App`. The dashboard shell provides responsive navigation and persisted light/dark theme switching. TanStack Query, nuqs, a typed native Fetch client, and Zod environment validation are ready for real requirements.
+Ant Design is configured through `AntdRegistry`, `ConfigProvider`, and `App`. The dashboard shell provides responsive navigation and persisted light/dark theme switching. TanStack Query, nuqs, a typed native Fetch client, Zod environment validation, and Prisma PostgreSQL foundation are ready for real requirements.
+
+## PostgreSQL and Prisma
+
+Copy `.env.example` to `.env.local` or `.env`, set `DATABASE_URL`, then run `pnpm db:generate` and `pnpm db:validate`. Use `pnpm db:migrate:dev --name initial` only after adding an intentional dashboard data model to `prisma/schema.prisma`. Never commit database credentials or generated client output.
 
 ## AI Engineering
 

@@ -2,6 +2,7 @@
   "name": "auto-afl",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=22.14.0",
@@ -11,7 +12,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "db:generate": "prisma generate",
+    "db:generate": "prisma generate --allow-no-models",
     "db:validate": "prisma validate",
     "db:format": "prisma format",
     "db:migrate:dev": "prisma migrate dev",
@@ -24,22 +25,25 @@
     "typecheck": "tsc --noEmit",
     "check": "pnpm lint && pnpm typecheck && pnpm format:check",
     "prepare": "husky",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate --allow-no-models"
   },
   "dependencies": {
     "@ant-design/icons": "^6.0.0",
     "@ant-design/nextjs-registry": "^1.0.2",
+    "@prisma/adapter-pg": "7.10.1",
     "@tanstack/react-query": "^5.108.7",
     "antd": "^6.7.4",
     "next": "^16.5.2",
     "nuqs": "^2.8.9",
     "@prisma/client": "7.10.1",
+    "pg": "^8.16.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "zod": "^4.1.12"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
+    "@types/pg": "^8.15.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@commitlint/cli": "^21.2.4",

@@ -457,11 +457,14 @@ model TikTokVideoReference {
   videoAssetId         String
   creatorId            String?
   providerVideoId      String
+  providerPublishId    String?
   publicationState     TikTokPublicationState @default(NOT_LINKED)
   providerUrl          String?
   embedUrl             String?
   publishedAt          DateTime?
   lastSyncedAt         DateTime?
+  sourcePayloadHash    String?
+  failureReason        String?
   source               VideoReferenceSource
   createdAt            DateTime               @default(now())
   updatedAt            DateTime               @updatedAt
@@ -471,6 +474,7 @@ model TikTokVideoReference {
   attributionSnapshots AttributionSnapshot[]
 
   @@unique([providerVideoId])
+  @@unique([source, providerPublishId])
   @@index([videoAssetId, publicationState])
   @@index([creatorId])
   @@map("tiktok_video_reference")

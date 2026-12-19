@@ -249,6 +249,8 @@ Manage video files and metadata before publishing or testing.
 
 ## Phase 6 — Publishing and Video Metadata
 
+Implementation details: [Phase 6 publishing](./tiktok-video-testing-phase-6-publishing.md)
+
 ### Goals
 
 Track TikTok publication state only if the approved API access supports the intended product.

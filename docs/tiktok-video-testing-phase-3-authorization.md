@@ -120,7 +120,7 @@ openssl rand -hex 32
 ## Deliberate Limitations
 
 - Creator OAuth is not implemented. Seller and creator tokens must remain separate.
-- Product, order, webhook, and analytics calls are not implemented.
+- Product, order, webhook, and analytics calls were intentionally deferred from Phase 3 and are implemented in later phase documents.
 - The current callback stores all authorized shops returned by TikTok; later UI can let the operator choose which shop to activate if the provider returns multiple shops.
 - The actual TikTok OAuth flow cannot be tested until a real Partner Center app, service ID, redirect URL, and development shop are available.
 - Local database migration is not applied because PostgreSQL at `localhost:5432` is currently unreachable.

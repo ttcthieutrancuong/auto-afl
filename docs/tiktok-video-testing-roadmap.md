@@ -273,6 +273,8 @@ Track TikTok publication state only if the approved API access supports the inte
 
 ## Phase 7 — Order API and Webhook Synchronization
 
+Implementation details: [Phase 7 orders](./tiktok-video-testing-phase-7-orders.md)
+
 ### Goals
 
 Build a reliable local order mirror for authorized shops.
@@ -298,6 +300,8 @@ Build a reliable local order mirror for authorized shops.
 
 ## Phase 8 — Video Analytics and Attribution
 
+Implementation details: [Phase 8 analytics](./tiktok-video-testing-phase-8-analytics.md)
+
 ### Goals
 
 Measure video performance using TikTok-defined attribution metrics.
@@ -322,6 +326,8 @@ Measure video performance using TikTok-defined attribution metrics.
 - API version changes can be migrated without losing historical data.
 
 ## Phase 9 — Video Test Rules and Test Runs
+
+Implementation details: [Phase 9 test rules](./tiktok-video-testing-phase-9-test-rules.md)
 
 ### Goals
 
@@ -354,6 +360,8 @@ Evaluate videos consistently and preserve reproducible results.
 - Rule execution is covered by unit tests.
 
 ## Phase 10 — Dashboard and UX
+
+Implementation details: [Phase 10 dashboard](./tiktok-video-testing-phase-10-dashboard.md)
 
 ### Required views
 
@@ -389,6 +397,8 @@ Evaluate videos consistently and preserve reproducible results.
 - Dashboard permissions are enforced on the server.
 
 ## Phase 11 — Reliability, Security, and Observability
+
+Implementation details: [Phase 11 reliability](./tiktok-video-testing-phase-11-reliability.md)
 
 ### Tasks
 

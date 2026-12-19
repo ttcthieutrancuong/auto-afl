@@ -38,6 +38,7 @@ export function getTikTokShopOAuthConfig() {
     tokenUrl: env.TIKTOK_SHOP_TOKEN_URL || DEFAULT_TOKEN_URL,
     refreshUrl: env.TIKTOK_SHOP_REFRESH_URL || DEFAULT_REFRESH_URL,
     apiBaseUrl: env.TIKTOK_SHOP_API_BASE_URL || DEFAULT_API_BASE_URL,
+    webhookUrl: env.TIKTOK_SHOP_WEBHOOK_URL || '',
   };
 }
 

@@ -145,7 +145,11 @@ async function getAuthorizedShops(accessToken: string) {
   return parsed.data.shops;
 }
 
-export async function authorizeSeller(code: string, organizationId: string) {
+export async function authorizeSeller(
+  code: string,
+  organizationId: string,
+  actorId?: string,
+) {
   const tokenData = await exchangeAuthorizationCode(code);
   const shops = await getAuthorizedShops(tokenData.access_token);
   const scopes = parseScopes(tokenData.granted_scopes);
@@ -221,6 +225,17 @@ export async function authorizeSeller(code: string, organizationId: string) {
       });
     }
 
+    if (actorId) {
+      await transaction.auditLog.create({
+        data: {
+          organizationId,
+          actorId,
+          action: 'TIKTOK_SHOP_AUTHORIZED',
+          entityType: 'ShopConnection',
+          metadata: { shopCount: shops.length, scopeCount: scopes.length },
+        },
+      });
+    }
     return { shopCount: shops.length };
   });
 }

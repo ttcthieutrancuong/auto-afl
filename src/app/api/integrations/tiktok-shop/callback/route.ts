@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { getTikTokShopOAuthConfig } from '@/lib/tiktok-shop/config';
 import { authorizeSeller } from '@/lib/tiktok-shop/oauth';
 import { consumeOAuthState } from '@/lib/tiktok-shop/oauth-state';
+import { getRequestId, logger } from '@/lib/observability/logger';
 
 const callbackSchema = z.object({
   code: z.string().min(1).optional(),
@@ -57,6 +58,7 @@ export async function GET(request: Request) {
     const result = await authorizeSeller(
       parsed.data.code,
       stateRecord.organizationId,
+      stateRecord.userId,
     );
     const config = getTikTokShopOAuthConfig();
     const destination = new URL(stateRecord.returnPath, config.redirectUri);
@@ -65,10 +67,10 @@ export async function GET(request: Request) {
 
     return NextResponse.redirect(destination);
   } catch (error: unknown) {
-    console.error(
-      '[AFF TikTok Shop] seller authorization callback failed',
-      error,
-    );
+    logger.error('tiktok_shop_authorization_callback_failed', {
+      requestId: getRequestId(request),
+      errorCode: error instanceof Error ? error.name : 'UNKNOWN',
+    });
 
     try {
       return redirectWithError(stateRecord.returnPath, 'AUTHORIZATION_FAILED');

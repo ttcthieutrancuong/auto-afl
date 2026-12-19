@@ -5,6 +5,7 @@ import { hasShopConnectionPermission } from '@/lib/tiktok-shop/access';
 import { TikTokShopConfigurationError } from '@/lib/tiktok-shop/config';
 import { buildSellerAuthorizationUrl } from '@/lib/tiktok-shop/oauth';
 import { createOAuthState } from '@/lib/tiktok-shop/oauth-state';
+import { getRequestId, logger } from '@/lib/observability/logger';
 
 const querySchema = z.object({
   organizationId: z.string().min(1),
@@ -53,10 +54,10 @@ export async function GET(request: Request) {
       );
     }
 
-    console.error(
-      '[AFF TikTok Shop] failed to start seller authorization',
-      error,
-    );
+    logger.error('tiktok_shop_authorization_start_failed', {
+      requestId: getRequestId(request),
+      errorCode: error instanceof Error ? error.name : 'UNKNOWN',
+    });
     return NextResponse.json(
       { error: 'AUTHORIZATION_START_FAILED' },
       { status: 500 },

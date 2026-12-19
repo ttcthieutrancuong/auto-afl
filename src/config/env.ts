@@ -15,6 +15,7 @@ const serverEnvSchema = z.object({
   TIKTOK_SHOP_REFRESH_URL: z.string().url().optional().or(z.literal('')),
   TIKTOK_SHOP_REDIRECT_URI: z.string().url().optional().or(z.literal('')),
   TIKTOK_SHOP_API_BASE_URL: z.string().url().optional().or(z.literal('')),
+  TIKTOK_SHOP_WEBHOOK_URL: z.string().url().optional().or(z.literal('')),
   TOKEN_ENCRYPTION_KEY: z
     .string()
     .regex(/^[0-9a-fA-F]{64}$/)
@@ -22,6 +23,9 @@ const serverEnvSchema = z.object({
     .or(z.literal('')),
   VIDEO_STORAGE_PATH: z.string().optional().or(z.literal('')),
   VIDEO_MAX_FILE_SIZE_BYTES: z.coerce.number().int().positive().optional(),
+  VIDEO_ASSET_RETENTION_DAYS: z.coerce.number().int().positive().optional(),
+  WEBHOOK_EVENT_RETENTION_DAYS: z.coerce.number().int().positive().optional(),
+  AUDIT_LOG_RETENTION_DAYS: z.coerce.number().int().positive().optional(),
 });
 export const env = serverEnvSchema.parse({
   DATABASE_URL: process.env.DATABASE_URL,
@@ -38,7 +42,11 @@ export const env = serverEnvSchema.parse({
   TIKTOK_SHOP_REFRESH_URL: process.env.TIKTOK_SHOP_REFRESH_URL,
   TIKTOK_SHOP_REDIRECT_URI: process.env.TIKTOK_SHOP_REDIRECT_URI,
   TIKTOK_SHOP_API_BASE_URL: process.env.TIKTOK_SHOP_API_BASE_URL,
+  TIKTOK_SHOP_WEBHOOK_URL: process.env.TIKTOK_SHOP_WEBHOOK_URL,
   TOKEN_ENCRYPTION_KEY: process.env.TOKEN_ENCRYPTION_KEY,
   VIDEO_STORAGE_PATH: process.env.VIDEO_STORAGE_PATH,
   VIDEO_MAX_FILE_SIZE_BYTES: process.env.VIDEO_MAX_FILE_SIZE_BYTES,
+  VIDEO_ASSET_RETENTION_DAYS: process.env.VIDEO_ASSET_RETENTION_DAYS,
+  WEBHOOK_EVENT_RETENTION_DAYS: process.env.WEBHOOK_EVENT_RETENTION_DAYS,
+  AUDIT_LOG_RETENTION_DAYS: process.env.AUDIT_LOG_RETENTION_DAYS,
 });

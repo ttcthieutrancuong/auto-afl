@@ -276,6 +276,7 @@ model ShopConnection {
   orders                Order[]
   attributionSnapshots  AttributionSnapshot[]
   webhookEvents         WebhookEvent[]
+  orderStatusEvents     OrderStatusEvent[]
   syncJobs              SyncJob[]
 
   @@unique([provider, providerShopId])
@@ -538,6 +539,7 @@ model TestRun {
   dataWindowStart DateTime?
   dataWindowEnd   DateTime?
   ruleVersion     Int
+  ruleSnapshot    Json?
   startedAt       DateTime?
   completedAt     DateTime?
   errorCode       String?
@@ -554,39 +556,50 @@ model TestRun {
 }
 
 model TestResult {
-  id            String           @id @default(cuid())
-  testRunId     String
-  testRuleId    String
-  status        TestResultStatus
-  expectedValue Json?
-  actualValue   Json?
-  unit          String?
-  evidence      Json?
-  errorCode     String?
-  createdAt     DateTime         @default(now())
-  testRun       TestRun          @relation(fields: [testRunId], references: [id], onDelete: Cascade)
-  testRule      TestRule         @relation(fields: [testRuleId], references: [id], onDelete: Restrict)
+  id                   String            @id @default(cuid())
+  testRunId            String
+  testRuleId           String
+  ruleKey              String
+  ruleVersion          Int
+  status               TestResultStatus
+  expectedValue        Json?
+  actualValue          Json?
+  unit                 String?
+  evidence             Json?
+  errorCode            String?
+  manualOverrideStatus TestResultStatus?
+  manualOverrideReason String?
+  manualOverriddenById String?
+  manualOverriddenAt   DateTime?
+  createdAt            DateTime          @default(now())
+  testRun              TestRun           @relation(fields: [testRunId], references: [id], onDelete: Cascade)
+  testRule             TestRule          @relation(fields: [testRuleId], references: [id], onDelete: Restrict)
 
   @@unique([testRunId, testRuleId])
   @@index([testRuleId])
+  @@index([manualOverriddenById])
   @@map("test_result")
 }
 
 model Order {
-  id                    String          @id @default(cuid())
+  id                    String             @id @default(cuid())
   shopConnectionId      String
   providerOrderId       String
   providerStatus        String
   providerPaymentStatus String?
   currency              String?
-  totalAmount           Decimal?        @db.Decimal(20, 4)
+  totalAmount           Decimal?           @db.Decimal(20, 4)
   providerCreatedAt     DateTime?
   providerUpdatedAt     DateTime?
+  sourcePayloadHash     String?
+  lastStatusEventAt     DateTime?
+  lastWebhookAt         DateTime?
   lastSyncedAt          DateTime?
-  createdAt             DateTime        @default(now())
-  updatedAt             DateTime        @updatedAt
-  shopConnection        ShopConnection  @relation(fields: [shopConnectionId], references: [id], onDelete: Restrict)
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+  shopConnection        ShopConnection     @relation(fields: [shopConnectionId], references: [id], onDelete: Restrict)
   lineItems             OrderLineItem[]
+  statusEvents          OrderStatusEvent[]
 
   @@unique([shopConnectionId, providerOrderId])
   @@index([shopConnectionId, providerStatus])
@@ -604,6 +617,7 @@ model OrderLineItem {
   quantity           Int
   currency           String?
   lineAmount         Decimal? @db.Decimal(20, 4)
+  sourcePayloadHash  String?
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
   order              Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -613,6 +627,27 @@ model OrderLineItem {
   @@index([productId])
   @@index([providerProductId])
   @@map("order_line_item")
+}
+
+model OrderStatusEvent {
+  id               String         @id @default(cuid())
+  shopConnectionId String
+  orderId          String
+  idempotencyKey   String
+  providerEventId  String?
+  providerStatus   String
+  eventAt          DateTime?
+  payloadHash      String?
+  accepted         Boolean        @default(false)
+  ignoredReason    String?
+  createdAt        DateTime       @default(now())
+  shopConnection   ShopConnection @relation(fields: [shopConnectionId], references: [id], onDelete: Cascade)
+  order            Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([shopConnectionId, idempotencyKey])
+  @@index([orderId, eventAt])
+  @@index([shopConnectionId, createdAt])
+  @@map("order_status_event")
 }
 
 model AttributionSnapshot {
@@ -634,6 +669,7 @@ model AttributionSnapshot {
   productClicks          BigInt?
   productImpressions     BigInt?
   conversionRate         Decimal?              @db.Decimal(12, 8)
+  sourcePayloadHash      String?
   sourceSyncedAt         DateTime              @default(now())
   createdAt              DateTime              @default(now())
   shopConnection         ShopConnection        @relation(fields: [shopConnectionId], references: [id], onDelete: Cascade)

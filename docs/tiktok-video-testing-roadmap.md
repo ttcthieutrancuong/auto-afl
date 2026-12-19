@@ -225,6 +225,8 @@ Build the reference data required to define a video test.
 
 ## Phase 5 — Video Asset Management
 
+Implementation details: [Phase 5 video assets](./tiktok-video-testing-phase-5-video-assets.md)
+
 ### Goals
 
 Manage video files and metadata before publishing or testing.

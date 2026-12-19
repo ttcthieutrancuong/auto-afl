@@ -20,6 +20,8 @@ const serverEnvSchema = z.object({
     .regex(/^[0-9a-fA-F]{64}$/)
     .optional()
     .or(z.literal('')),
+  VIDEO_STORAGE_PATH: z.string().optional().or(z.literal('')),
+  VIDEO_MAX_FILE_SIZE_BYTES: z.coerce.number().int().positive().optional(),
 });
 export const env = serverEnvSchema.parse({
   DATABASE_URL: process.env.DATABASE_URL,
@@ -37,4 +39,6 @@ export const env = serverEnvSchema.parse({
   TIKTOK_SHOP_REDIRECT_URI: process.env.TIKTOK_SHOP_REDIRECT_URI,
   TIKTOK_SHOP_API_BASE_URL: process.env.TIKTOK_SHOP_API_BASE_URL,
   TOKEN_ENCRYPTION_KEY: process.env.TOKEN_ENCRYPTION_KEY,
+  VIDEO_STORAGE_PATH: process.env.VIDEO_STORAGE_PATH,
+  VIDEO_MAX_FILE_SIZE_BYTES: process.env.VIDEO_MAX_FILE_SIZE_BYTES,
 });

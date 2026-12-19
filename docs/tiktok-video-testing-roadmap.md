@@ -77,6 +77,8 @@ References:
 
 ## Phase 0 — Product and API Feasibility
 
+The detailed assessment and verification checklist are maintained in [docs/tiktok-video-testing-phase-0.md](tiktok-video-testing-phase-0.md).
+
 ### Goals
 
 Confirm that the business model and target market are compatible with TikTok APIs before adding business modules.

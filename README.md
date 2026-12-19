@@ -63,3 +63,5 @@ Run `pnpm check` and `pnpm build` for foundation or infrastructure changes. Do n
 For each dashboard view or dashboard capability, define scope, acceptance criteria, state ownership, validation, relevant edge/error cases, and a public feature API before implementation. Keep view-specific rules out of the dashboard shell and shared layer. Do not expand the project beyond dashboard responsibilities.
 
 The planned TikTok video testing and TikTok Shop order attribution roadmap is documented in [docs/tiktok-video-testing-roadmap.md](docs/tiktok-video-testing-roadmap.md). Implement the roadmap incrementally and resolve TikTok API eligibility and attribution-contract questions before adding integration-dependent features.
+
+Phase 0 feasibility findings and the external verification checklist are documented in [docs/tiktok-video-testing-phase-0.md](docs/tiktok-video-testing-phase-0.md).

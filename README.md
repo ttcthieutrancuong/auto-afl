@@ -65,3 +65,9 @@ For each dashboard view or dashboard capability, define scope, acceptance criter
 The planned TikTok video testing and TikTok Shop order attribution roadmap is documented in [docs/tiktok-video-testing-roadmap.md](docs/tiktok-video-testing-roadmap.md). Implement the roadmap incrementally and resolve TikTok API eligibility and attribution-contract questions before adding integration-dependent features.
 
 Phase 0 feasibility findings and the external verification checklist are documented in [docs/tiktok-video-testing-phase-0.md](docs/tiktok-video-testing-phase-0.md).
+
+Phase 1 product scope, domain objects, state ownership, data flows, invariants, cases, and MVP acceptance criteria are documented in [docs/tiktok-video-testing-phase-1-domain-design.md](docs/tiktok-video-testing-phase-1-domain-design.md).
+
+Phase 2 Prisma domain schema and security/data-foundation decisions are documented in [docs/tiktok-video-testing-phase-2-data-foundation.md](docs/tiktok-video-testing-phase-2-data-foundation.md).
+
+Phase 3 seller OAuth foundation, encrypted credential storage, and authorization routes are documented in [docs/tiktok-video-testing-phase-3-authorization.md](docs/tiktok-video-testing-phase-3-authorization.md).

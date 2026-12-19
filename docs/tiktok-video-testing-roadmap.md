@@ -104,6 +104,8 @@ Confirm that the business model and target market are compatible with TikTok API
 
 ## Phase 1 — Requirement and Domain Design
 
+The domain specification is maintained in [docs/tiktok-video-testing-phase-1-domain-design.md](tiktok-video-testing-phase-1-domain-design.md).
+
 ### Goals
 
 Define the business vocabulary and boundaries before changing the database or UI.
@@ -145,6 +147,8 @@ Define the business vocabulary and boundaries before changing the database or UI
 
 ## Phase 2 — Database and Security Foundation
 
+The current schema implementation and verification status are documented in [docs/tiktok-video-testing-phase-2-data-foundation.md](tiktok-video-testing-phase-2-data-foundation.md).
+
 ### Goals
 
 Create the minimum production-safe data model without adding unnecessary abstractions.
@@ -170,6 +174,8 @@ Create the minimum production-safe data model without adding unnecessary abstrac
 
 ## Phase 3 — TikTok Authorization
 
+The current seller authorization implementation and verification status are documented in [docs/tiktok-video-testing-phase-3-authorization.md](tiktok-video-testing-phase-3-authorization.md).
+
 ### Goals
 
 Connect a seller or creator without exposing credentials or mixing token types.
@@ -194,6 +200,8 @@ Connect a seller or creator without exposing credentials or mixing token types.
 - Scope mismatch produces a clear Vietnamese error message.
 
 ## Phase 4 — Shop, Product, and Creator Synchronization
+
+Implementation details: [Phase 4 synchronization](./tiktok-video-testing-phase-4-synchronization.md)
 
 ### Goals
 

@@ -12,7 +12,7 @@ Server-first, feature-based, explicit boundaries, minimal abstractions, and a si
 
 PostgreSQL is configured through Prisma ORM 7. The connection URL belongs in `DATABASE_URL` and is read by `prisma.config.ts`; schema and migrations belong in `prisma/`. The generated client is written to `src/generated/prisma` and accessed through the development-safe singleton at `src/lib/db/prisma.ts`. Better Auth uses the Prisma adapter, database-backed sessions, and its four core tables: `User`, `Session`, `Account`, and `Verification`. `src/lib/auth.ts` is server-only; `src/lib/auth-client.ts` is client-only. The dashboard layout calls `requireSession()` so protection is enforced at the server boundary rather than by hiding UI.
 
-Email verification and password reset callbacks use native `fetch` to call Resend when configured. Local development can omit Resend and receives links in the server log; production fails safely when email delivery is not configured. OAuth and RBAC are deliberately not enabled yet.
+Email verification and password reset callbacks use native `fetch` to call Resend when configured. Local development can omit Resend and receives links in the server log; production fails safely when email delivery is not configured. TikTok Shop seller OAuth is implemented as a server-side integration foundation; creator OAuth and application RBAC remain scoped to later phases.
 
 ## Data Flow
 

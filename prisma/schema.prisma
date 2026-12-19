@@ -8,15 +8,21 @@ datasource db {
 }
 
 model User {
-  id            String    @id
-  name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime
-  updatedAt     DateTime
-  sessions      Session[]
-  accounts      Account[]
+  id              String                    @id
+  name            String
+  email           String                    @unique
+  emailVerified   Boolean                   @default(false)
+  image           String?
+  createdAt       DateTime
+  updatedAt       DateTime
+  sessions        Session[]
+  accounts        Account[]
+  memberships     OrganizationMember[]
+  ownedCampaigns  Campaign[]                @relation("CampaignOwner")
+  uploadedAssets  VideoAsset[]              @relation("VideoAssetUploader")
+  startedTestRuns TestRun[]                 @relation("TestRunStarter")
+  auditLogs       AuditLog[]
+  oauthStates     OAuthAuthorizationState[]
 
   @@map("user")
 }
@@ -67,4 +73,656 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum OrganizationMemberRole {
+  ADMIN
+  MANAGER
+  ANALYST
+  OPERATOR
+}
+
+enum OrganizationMemberStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REMOVED
+}
+
+enum ShopConnectionStatus {
+  PENDING
+  ACTIVE
+  REAUTH_REQUIRED
+  SUSPENDED
+  DISCONNECTED
+}
+
+enum CreatorAuthorizationStatus {
+  MANUAL
+  AUTHORIZED
+  REAUTH_REQUIRED
+  DISCONNECTED
+}
+
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  COMPLETED
+  ARCHIVED
+}
+
+enum VideoAssetStatus {
+  UPLOADING
+  READY
+  VALIDATION_FAILED
+  ARCHIVED
+}
+
+enum TikTokPublicationState {
+  NOT_LINKED
+  PENDING
+  PRIVATE
+  PUBLIC
+  FAILED
+  REMOVED
+  UNKNOWN
+}
+
+enum VideoTestStatus {
+  DRAFT
+  READY
+  RUNNING
+  PASSED
+  FAILED
+  BLOCKED
+  ARCHIVED
+}
+
+enum TestRuleCategory {
+  VIDEO_FILE
+  VIDEO_METADATA
+  PRODUCT_ASSOCIATION
+  CREATOR_AUTHORIZATION
+  PUBLICATION_STATE
+  PERFORMANCE_THRESHOLD
+  ATTRIBUTION_THRESHOLD
+}
+
+enum TestRuleOperator {
+  EQUALS
+  NOT_EQUALS
+  GREATER_THAN
+  GREATER_THAN_OR_EQUAL
+  LESS_THAN
+  LESS_THAN_OR_EQUAL
+  IN
+  EXISTS
+}
+
+enum TestExecutionStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum TestResultStatus {
+  PASSED
+  FAILED
+  WARNING
+  BLOCKED
+  NOT_APPLICABLE
+}
+
+enum VideoReferenceSource {
+  MANUAL
+  DISPLAY_API
+  CONTENT_POSTING_API
+}
+
+enum WebhookProcessingStatus {
+  RECEIVED
+  PROCESSING
+  PROCESSED
+  FAILED
+  IGNORED
+}
+
+enum SyncJobType {
+  SHOP
+  PRODUCT
+  ORDER
+  VIDEO_METADATA
+  ATTRIBUTION
+  RECONCILIATION
+}
+
+enum SyncJobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+model Organization {
+  id          String                    @id @default(cuid())
+  name        String
+  status      OrganizationStatus        @default(ACTIVE)
+  createdAt   DateTime                  @default(now())
+  updatedAt   DateTime                  @updatedAt
+  memberships OrganizationMember[]
+  shops       ShopConnection[]
+  campaigns   Campaign[]
+  creators    CreatorReference[]
+  videoAssets VideoAsset[]
+  syncJobs    SyncJob[]
+  auditLogs   AuditLog[]
+  oauthStates OAuthAuthorizationState[]
+
+  @@index([status])
+  @@map("organization")
+}
+
+model OrganizationMember {
+  id             String                   @id @default(cuid())
+  organizationId String
+  userId         String
+  role           OrganizationMemberRole   @default(ANALYST)
+  status         OrganizationMemberStatus @default(INVITED)
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId, status])
+  @@map("organization_member")
+}
+
+model ShopConnection {
+  id                    String                @id @default(cuid())
+  organizationId        String
+  provider              String                @default("TIKTOK_SHOP")
+  providerShopId        String
+  providerUserId        String?
+  providerUserType      Int?
+  shopCipher            String?
+  marketCode            String
+  displayName           String?
+  status                ShopConnectionStatus  @default(PENDING)
+  grantedScopes         String[]
+  tokenExpiresAt        DateTime?
+  refreshTokenExpiresAt DateTime?
+  lastSyncedAt          DateTime?
+  sourcePayloadHash     String?
+  lastSyncErrorCode     String?
+  lastSyncErrorMessage  String?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  organization          Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  credential            ShopCredential?
+  products              Product[]
+  campaigns             Campaign[]
+  creators              CreatorReference[]
+  orders                Order[]
+  attributionSnapshots  AttributionSnapshot[]
+  webhookEvents         WebhookEvent[]
+  syncJobs              SyncJob[]
+
+  @@unique([provider, providerShopId])
+  @@index([organizationId, status])
+  @@index([marketCode])
+  @@map("shop_connection")
+}
+
+model ShopCredential {
+  id                    String         @id @default(cuid())
+  shopConnectionId      String         @unique
+  encryptedAccessToken  String
+  encryptedRefreshToken String?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  shopConnection        ShopConnection @relation(fields: [shopConnectionId], references: [id], onDelete: Cascade)
+
+  @@map("shop_credential")
+}
+
+model CreatorReference {
+  id                   String                     @id @default(cuid())
+  organizationId       String
+  shopConnectionId     String?
+  provider             String                     @default("TIKTOK")
+  providerCreatorId    String?
+  displayName          String
+  authorizationStatus  CreatorAuthorizationStatus @default(MANUAL)
+  lastSyncedAt         DateTime?
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
+  organization         Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  shopConnection       ShopConnection?            @relation(fields: [shopConnectionId], references: [id], onDelete: SetNull)
+  campaigns            CampaignCreator[]
+  videoAssets          VideoAsset[]
+  videoReferences      TikTokVideoReference[]
+  attributionSnapshots AttributionSnapshot[]
+
+  @@unique([provider, providerCreatorId])
+  @@index([organizationId, authorizationStatus])
+  @@index([shopConnectionId])
+  @@map("creator_reference")
+}
+
+model Product {
+  id                   String                @id @default(cuid())
+  shopConnectionId     String
+  providerProductId    String
+  title                String
+  listingStatus        String?
+  productUrl           String?
+  sourcePayloadHash    String?
+  currency             String?
+  providerUpdatedAt    DateTime?
+  lastSyncedAt         DateTime?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  shopConnection       ShopConnection        @relation(fields: [shopConnectionId], references: [id], onDelete: Cascade)
+  skus                 ProductSku[]
+  campaignLinks        CampaignProduct[]
+  videoAssets          VideoAsset[]
+  videoTests           VideoTest[]
+  orderLineItems       OrderLineItem[]
+  attributionSnapshots AttributionSnapshot[]
+
+  @@unique([shopConnectionId, providerProductId])
+  @@index([shopConnectionId, listingStatus])
+  @@map("product")
+}
+
+model ProductSku {
+  id                String    @id @default(cuid())
+  productId         String
+  providerSkuId     String
+  sellerSku         String?
+  title             String?
+  currency          String?
+  price             Decimal?  @db.Decimal(20, 4)
+  inventoryQuantity BigInt?
+  providerUpdatedAt DateTime?
+  sourcePayloadHash String?
+  lastSyncedAt      DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  product           Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, providerSkuId])
+  @@index([productId, sellerSku])
+  @@map("product_sku")
+}
+
+model Campaign {
+  id               String            @id @default(cuid())
+  organizationId   String
+  shopConnectionId String
+  ownerId          String?
+  name             String
+  objective        String?
+  status           CampaignStatus    @default(DRAFT)
+  startDate        DateTime?
+  endDate          DateTime?
+  description      String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  shopConnection   ShopConnection    @relation(fields: [shopConnectionId], references: [id], onDelete: Restrict)
+  owner            User?             @relation("CampaignOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  products         CampaignProduct[]
+  creators         CampaignCreator[]
+  videoAssets      VideoAsset[]
+  videoTests       VideoTest[]
+
+  @@index([organizationId, status])
+  @@index([shopConnectionId, status])
+  @@map("campaign")
+}
+
+model CampaignProduct {
+  campaignId String
+  productId  String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  createdAt  DateTime @default(now())
+
+  @@id([campaignId, productId])
+  @@index([productId])
+  @@map("campaign_product")
+}
+
+model CampaignCreator {
+  campaignId String
+  creatorId  String
+  campaign   Campaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  creator    CreatorReference @relation(fields: [creatorId], references: [id], onDelete: Restrict)
+  createdAt  DateTime         @default(now())
+
+  @@id([campaignId, creatorId])
+  @@index([creatorId])
+  @@map("campaign_creator")
+}
+
+model VideoAsset {
+  id               String                 @id @default(cuid())
+  organizationId   String
+  campaignId       String
+  productId        String?
+  creatorId        String?
+  uploadedById     String?
+  storageKey       String
+  checksum         String
+  mimeType         String
+  fileSizeBytes    BigInt
+  width            Int?
+  height           Int?
+  frameRate        Decimal?               @db.Decimal(6, 3)
+  durationSeconds  Decimal?               @db.Decimal(10, 3)
+  thumbnailKey     String?
+  version          Int                    @default(1)
+  status           VideoAssetStatus       @default(UPLOADING)
+  validationErrors Json?
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  organization     Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  campaign         Campaign               @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  product          Product?               @relation(fields: [productId], references: [id], onDelete: SetNull)
+  creator          CreatorReference?      @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  uploadedBy       User?                  @relation("VideoAssetUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  tikTokReferences TikTokVideoReference[]
+  videoTests       VideoTest[]
+
+  @@unique([campaignId, checksum, version])
+  @@index([organizationId, status])
+  @@index([campaignId, status])
+  @@map("video_asset")
+}
+
+model TikTokVideoReference {
+  id                   String                 @id @default(cuid())
+  videoAssetId         String
+  creatorId            String?
+  providerVideoId      String
+  publicationState     TikTokPublicationState @default(NOT_LINKED)
+  providerUrl          String?
+  embedUrl             String?
+  publishedAt          DateTime?
+  lastSyncedAt         DateTime?
+  source               VideoReferenceSource
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  videoAsset           VideoAsset             @relation(fields: [videoAssetId], references: [id], onDelete: Cascade)
+  creator              CreatorReference?      @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  videoTests           VideoTest[]
+  attributionSnapshots AttributionSnapshot[]
+
+  @@unique([providerVideoId])
+  @@index([videoAssetId, publicationState])
+  @@index([creatorId])
+  @@map("tiktok_video_reference")
+}
+
+model VideoTest {
+  id                     String                @id @default(cuid())
+  campaignId             String
+  videoAssetId           String
+  tiktokVideoReferenceId String?
+  productId              String
+  name                   String
+  variantKey             String?
+  status                 VideoTestStatus       @default(DRAFT)
+  testWindowStart        DateTime?
+  testWindowEnd          DateTime?
+  definitionVersion      Int                   @default(1)
+  createdAt              DateTime              @default(now())
+  updatedAt              DateTime              @updatedAt
+  campaign               Campaign              @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  videoAsset             VideoAsset            @relation(fields: [videoAssetId], references: [id], onDelete: Restrict)
+  tiktokVideoReference   TikTokVideoReference? @relation(fields: [tiktokVideoReferenceId], references: [id], onDelete: SetNull)
+  product                Product               @relation(fields: [productId], references: [id], onDelete: Restrict)
+  rules                  TestRule[]
+  runs                   TestRun[]
+
+  @@unique([campaignId, variantKey])
+  @@index([campaignId, status])
+  @@index([productId])
+  @@map("video_test")
+}
+
+model TestRule {
+  id            String           @id @default(cuid())
+  videoTestId   String
+  key           String
+  label         String
+  category      TestRuleCategory
+  operator      TestRuleOperator
+  expectedValue Json
+  unit          String?
+  severity      String           @default("BLOCKING")
+  isActive      Boolean          @default(true)
+  version       Int              @default(1)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  videoTest     VideoTest        @relation(fields: [videoTestId], references: [id], onDelete: Cascade)
+  results       TestResult[]
+
+  @@unique([videoTestId, key, version])
+  @@index([videoTestId, isActive])
+  @@map("test_rule")
+}
+
+model TestRun {
+  id              String              @id @default(cuid())
+  videoTestId     String
+  startedById     String?
+  executionStatus TestExecutionStatus @default(QUEUED)
+  resultStatus    TestResultStatus?
+  dataWindowStart DateTime?
+  dataWindowEnd   DateTime?
+  ruleVersion     Int
+  startedAt       DateTime?
+  completedAt     DateTime?
+  errorCode       String?
+  errorMessage    String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  videoTest       VideoTest           @relation(fields: [videoTestId], references: [id], onDelete: Cascade)
+  startedBy       User?               @relation("TestRunStarter", fields: [startedById], references: [id], onDelete: SetNull)
+  results         TestResult[]
+
+  @@index([videoTestId, createdAt])
+  @@index([executionStatus])
+  @@map("test_run")
+}
+
+model TestResult {
+  id            String           @id @default(cuid())
+  testRunId     String
+  testRuleId    String
+  status        TestResultStatus
+  expectedValue Json?
+  actualValue   Json?
+  unit          String?
+  evidence      Json?
+  errorCode     String?
+  createdAt     DateTime         @default(now())
+  testRun       TestRun          @relation(fields: [testRunId], references: [id], onDelete: Cascade)
+  testRule      TestRule         @relation(fields: [testRuleId], references: [id], onDelete: Restrict)
+
+  @@unique([testRunId, testRuleId])
+  @@index([testRuleId])
+  @@map("test_result")
+}
+
+model Order {
+  id                    String          @id @default(cuid())
+  shopConnectionId      String
+  providerOrderId       String
+  providerStatus        String
+  providerPaymentStatus String?
+  currency              String?
+  totalAmount           Decimal?        @db.Decimal(20, 4)
+  providerCreatedAt     DateTime?
+  providerUpdatedAt     DateTime?
+  lastSyncedAt          DateTime?
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  shopConnection        ShopConnection  @relation(fields: [shopConnectionId], references: [id], onDelete: Restrict)
+  lineItems             OrderLineItem[]
+
+  @@unique([shopConnectionId, providerOrderId])
+  @@index([shopConnectionId, providerStatus])
+  @@index([providerUpdatedAt])
+  @@map("order")
+}
+
+model OrderLineItem {
+  id                 String   @id @default(cuid())
+  orderId            String
+  providerLineItemId String
+  productId          String?
+  providerProductId  String?
+  providerSkuId      String?
+  quantity           Int
+  currency           String?
+  lineAmount         Decimal? @db.Decimal(20, 4)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  order              Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product            Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@unique([orderId, providerLineItemId])
+  @@index([productId])
+  @@index([providerProductId])
+  @@map("order_line_item")
+}
+
+model AttributionSnapshot {
+  id                     String                @id @default(cuid())
+  shopConnectionId       String
+  tiktokVideoReferenceId String?
+  creatorId              String?
+  productId              String?
+  intervalStart          DateTime
+  intervalEnd            DateTime
+  providerApiVersion     String
+  snapshotType           String
+  currency               String?
+  directVideoGmv         Decimal?              @db.Decimal(20, 4)
+  videoAttributedGmv     Decimal?              @db.Decimal(20, 4)
+  indirectVideoGmv       Decimal?              @db.Decimal(20, 4)
+  attributedSkuOrders    Int?
+  videoViews             BigInt?
+  productClicks          BigInt?
+  productImpressions     BigInt?
+  conversionRate         Decimal?              @db.Decimal(12, 8)
+  sourceSyncedAt         DateTime              @default(now())
+  createdAt              DateTime              @default(now())
+  shopConnection         ShopConnection        @relation(fields: [shopConnectionId], references: [id], onDelete: Cascade)
+  tiktokVideoReference   TikTokVideoReference? @relation(fields: [tiktokVideoReferenceId], references: [id], onDelete: SetNull)
+  creator                CreatorReference?     @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+  product                Product?              @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@unique([shopConnectionId, tiktokVideoReferenceId, productId, intervalStart, intervalEnd, providerApiVersion, snapshotType])
+  @@index([shopConnectionId, intervalStart, intervalEnd])
+  @@index([tiktokVideoReferenceId, intervalStart])
+  @@map("attribution_snapshot")
+}
+
+model WebhookEvent {
+  id                String                  @id @default(cuid())
+  shopConnectionId  String
+  providerEventId   String?
+  idempotencyKey    String
+  eventType         String
+  signatureVerified Boolean
+  status            WebhookProcessingStatus @default(RECEIVED)
+  receivedAt        DateTime                @default(now())
+  processedAt       DateTime?
+  retryCount        Int                     @default(0)
+  payloadHash       String?
+  payloadStorageKey String?
+  errorCode         String?
+  errorMessage      String?
+  shopConnection    ShopConnection          @relation(fields: [shopConnectionId], references: [id], onDelete: Cascade)
+
+  @@unique([shopConnectionId, idempotencyKey])
+  @@index([shopConnectionId, status])
+  @@index([eventType, receivedAt])
+  @@map("webhook_event")
+}
+
+model SyncJob {
+  id                String          @id @default(cuid())
+  organizationId    String
+  shopConnectionId  String?
+  type              SyncJobType
+  status            SyncJobStatus   @default(QUEUED)
+  cursor            String?
+  windowStart       DateTime?
+  windowEnd         DateTime?
+  attemptCount      Int             @default(0)
+  providerRequestId String?
+  startedAt         DateTime?
+  completedAt       DateTime?
+  errorCode         String?
+  errorMessage      String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  organization      Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  shopConnection    ShopConnection? @relation(fields: [shopConnectionId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+  @@index([shopConnectionId, type, createdAt])
+  @@map("sync_job")
+}
+
+model AuditLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  actorId        String?
+  action         String
+  entityType     String
+  entityId       String?
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actor          User?        @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@map("audit_log")
+}
+
+model OAuthAuthorizationState {
+  id             String       @id @default(cuid())
+  provider       String
+  stateHash      String       @unique
+  organizationId String
+  userId         String
+  returnPath     String       @default("/dashboard")
+  expiresAt      DateTime
+  consumedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, userId, expiresAt])
+  @@index([expiresAt])
+  @@map("oauth_authorization_state")
 }

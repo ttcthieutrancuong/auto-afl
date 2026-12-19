@@ -20,7 +20,7 @@
 - Use native Fetch through `src/lib/http`; validate external payloads with Zod at boundaries.
 - PostgreSQL access uses Prisma ORM through `src/lib/db/prisma.ts`. Keep schema and migrations under `prisma/`; do not add business models until requirements exist.
 - Better Auth server configuration lives in `src/lib/auth.ts`; browser calls use `src/lib/auth-client.ts`; the route handler is `src/app/api/auth/[...all]/route.ts`.
-- Authentication uses email/password, database sessions, required email verification, password reset, current/all-session logout, and no OAuth/RBAC until explicitly requested.
+- Authentication uses email/password, database sessions, required email verification, password reset, current/all-session logout, and server-side route protection. TikTok Shop seller OAuth is isolated under `src/lib/tiktok-shop`; application RBAC remains limited until explicitly implemented.
 - Protect server routes with `requireSession()`; never rely on hiding navigation items as authorization.
 - Email links use Resend in production. Local development may log links only when Resend is absent; never log secrets or tokens in production.
 - Never expose server-only environment variables, hardcode secrets, use unsafe casts, or suppress TypeScript/lint errors.
